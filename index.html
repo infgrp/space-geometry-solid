@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>공간도형 · 공간좌표 입체 강의실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #eef0f8; --dim: #a4a9c0; --gold: #ffd98a; --line: rgba(255,217,138,.3); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b0c13; color: var(--ink); font-family: "Noto Sans KR", system-ui, sans-serif; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #05060c; display: none; }
+#menu { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 70px 20px 30px; overflow: auto;
+  background: radial-gradient(1200px 700px at 50% 20%, #1c1a2c 0%, #0b0c13 70%); }
+#menu.over { background: rgba(8,9,16,.86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#menu.hide { display: none; }
+#menu h1 { margin: 0; font: 700 clamp(24px, 4vw, 38px) "Gowun Batang", serif; color: var(--gold); text-align: center; }
+#menu p.lead { margin: -14px 0 0; color: var(--dim); font-size: 15px; text-align: center; line-height: 1.6; }
+#cards { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; max-width: 1080px; }
+.card { width: 320px; max-width: 100%; padding: 22px 22px 20px; border-radius: 18px; border: 1px solid var(--line); background: rgba(22,23,36,.92); color: var(--ink); text-align: left; cursor: pointer;
+  font-family: inherit; box-shadow: 0 10px 34px rgba(0,0,0,.45); transition: transform .15s, border-color .15s; }
+.card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--gold); outline: none; }
+.card.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 10px 34px rgba(0,0,0,.45); }
+.card .ic { font-size: 40px; line-height: 1; }
+.card .no { float: right; font: 700 13px "Noto Sans KR"; color: var(--gold); letter-spacing: .08em; }
+.card h2 { margin: 14px 0 8px; font: 700 22px "Gowun Batang", serif; }
+.card p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--dim); }
+.card .go { display: inline-block; margin-top: 14px; font-weight: 700; font-size: 14px; color: var(--gold); }
+#close { display: none; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--line); background: #1b1e30; color: var(--ink); font: 500 14px "Noto Sans KR"; cursor: pointer; }
+#menu.over #close { display: inline-block; }
+#pick { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 9; display: none; writing-mode: vertical-rl; padding: 14px 8px; border-radius: 12px 0 0 12px; border: 1px solid var(--line); border-right: 0;
+  background: rgba(16,17,28,.88); color: var(--gold); font: 700 13px "Noto Sans KR"; letter-spacing: .1em; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#pick:hover { background: #262a42; }
+</style>
+</head>
+<body>
+<iframe id="view" title="입체 강의" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<button id="pick" title="다른 단원으로 바꾸기">☰ 단원 고르기</button>
+<div id="menu">
+  <h1>공간도형 · 공간좌표 입체 강의실</h1>
+  <p class="lead">기하 교과서 III단원을 입체 강의로 옮겼습니다. 보고 싶은 것을 고르세요.</p>
+  <div id="cards">
+    <button class="card" data-k="figures"><span class="no">01</span><div class="ic">📐</div><h2>공간도형</h2><p>직선과 평면의 위치 관계, 삼수선의 정리, 이면각, 정사영을 배웁니다. 문장과 수식이 3D 글자로 벽에 서고 가운데 그림이 단계마다 바뀝니다.</p><span class="go">들어가기 →</span></button>
+    <button class="card" data-k="coords"><span class="no">02</span><div class="ic">🧭</div><h2>공간좌표</h2><p>공간의 점의 좌표, 두 점 사이의 거리, 내분점과 외분점, 구의 방정식을 좌표축 위의 그림으로 돌려 보며 배웁니다.</p><span class="go">들어가기 →</span></button>
+    <button class="card" data-k="review"><span class="no">03</span><div class="ic">📝</div><h2>대단원 평가</h2><p>공간도형과 공간좌표 대단원 평가 24문항의 입체 풀이입니다. 문제마다 그림이 그려졌다 사라지며 풀이가 이어집니다.</p><span class="go">들어가기 →</span></button>
+  </div>
+  <button id="close">닫고 계속 보기</button>
+</div>
+<script>
+(function () {
+  var URLS = { figures: "https://infgrp.github.io/space-figures-solid/", coords: "https://infgrp.github.io/space-coordinates-solid/", review: "https://infgrp.github.io/space-unit-review-solid/" };
+  var view = document.getElementById("view"), menu = document.getElementById("menu"), pick = document.getElementById("pick"), cur = null;
+  var cards = [].slice.call(document.querySelectorAll(".card"));
+  function open(k) {
+    if (!URLS[k]) return;
+    if (k !== cur) { cur = k; view.src = URLS[k]; }
+    view.style.display = "block"; menu.classList.add("hide"); pick.style.display = "block";
+    cards.forEach(function (c) { c.classList.toggle("on", c.dataset.k === k); });
+    try { history.replaceState(null, "", "?u=" + k); } catch (e) {}
+    view.focus();
+  }
+  cards.forEach(function (c) { c.addEventListener("click", function () { open(c.dataset.k); }); });
+  pick.addEventListener("click", function () { menu.classList.remove("hide"); menu.classList.add("over"); });
+  document.getElementById("close").addEventListener("click", function () { menu.classList.add("hide"); view.focus(); });
+  // 안쪽 강의에서 보낸 "복도로 나가기"를 바깥(체험센터)으로 그대로 넘긴다
+  addEventListener("message", function (e) { if (e.source === view.contentWindow && e.data && e.data.type === "gallery-close-lab" && window.parent !== window) { try { parent.postMessage(e.data, "*"); } catch (x) {} } });
+  var q = new URLSearchParams(location.search).get("u"); if (q && URLS[q]) open(q);
+})();
+</script>
+<script id="gallery-back">(function(){try{
+var emb=window.top!==window,K="fromMathCenter",q=new URLSearchParams(location.search),r=document.referrer||"";
+if(!emb&&(q.has("from")||/math-3d-center/.test(r))){try{sessionStorage.setItem(K,"1")}catch(e){}}
+var on=emb;if(!emb){try{on=sessionStorage.getItem(K)==="1"}catch(e){on=q.has("from")||/math-3d-center/.test(r)}}
+if(!on)return;
+var s=location.pathname.split("/").filter(Boolean)[0]||location.hostname.split(".")[0],a;
+function fs(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function place(){if(!a)return;var f=fs(),host=(f&&f.appendChild&&!/^(CANVAS|VIDEO|IMG)$/.test(f.tagName))?f:document.body;
+if(a.parentNode!==host)host.appendChild(a);a.style.display=(emb&&!f)?"none":"";}
+function add(){if(document.getElementById("galleryBackBtn"))return;a=document.createElement("a");a.id="galleryBackBtn";
+a.href="https://infgrp.github.io/math-3d-center/#"+s;a.textContent="← 복도로 나가기";
+a.style.cssText="position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483647;padding:9px 18px;border-radius:999px;font:700 14px 'Noto Sans KR',system-ui,sans-serif;color:#0a0d1c;background:#ffb35c;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.5);opacity:.92";
+a.draggable=false;a.title="끌어서 옮길 수 있어요";a.style.touchAction="none";a.style.userSelect="none";a.style.webkitUserSelect="none";a.style.cursor="pointer";
+var P=null,st=null,mv=false,PK="mc.backPos";try{P=JSON.parse(localStorage.getItem(PK))}catch(e){}
+function put(){if(!P||typeof P.x!=="number")return;var w=a.offsetWidth||170,h=a.offsetHeight||38,W=innerWidth,H=innerHeight;
+a.style.left=Math.min(Math.max(P.x*W,w/2+6),Math.max(w/2+6,W-w/2-6))+"px";a.style.top=Math.min(Math.max(P.y*H,h/2+6),Math.max(h/2+6,H-h/2-6))+"px";a.style.transform="translate(-50%,-50%)";}
+a.addEventListener("pointerdown",function(e){if(e.button)return;var r=a.getBoundingClientRect();st={x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,id:e.pointerId};mv=false});
+a.addEventListener("pointermove",function(e){if(!st||e.pointerId!==st.id)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;if(!mv){if(Math.sqrt(dx*dx+dy*dy)<8)return;mv=true;try{a.setPointerCapture(st.id)}catch(x){}}P={x:(st.cx+dx)/innerWidth,y:(st.cy+dy)/innerHeight};put()});
+function end(){if(!st)return;st=null;if(mv){try{localStorage.setItem(PK,JSON.stringify(P))}catch(x){}setTimeout(function(){mv=false},0)}}
+a.addEventListener("pointerup",end);a.addEventListener("pointercancel",end);
+a.addEventListener("click",function(e){if(mv){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.addEventListener("resize",put);
+a.addEventListener("click",function(e){var f=fs();
+if(emb){e.preventDefault();try{if(f)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}
+try{parent.postMessage({type:"gallery-close-lab"},"*")}catch(x){}}
+else if(f){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}});
+place();put();}
+document.addEventListener("fullscreenchange",place);document.addEventListener("webkitfullscreenchange",place);
+if(document.body)add();else document.addEventListener("DOMContentLoaded",add);
+}catch(e){}})();</script>
+</body>
+</html>
